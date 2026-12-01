@@ -10,10 +10,19 @@
 header{background:#fff;position:sticky;top:0;z-index:5;box-shadow:0 2px 12px #0001}
 .top{max-width:1100px;margin:auto;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .brand{font-family:Georgia,serif;font-size:25px;font-weight:700;letter-spacing:1px;color:var(--pink)}.tag{font-size:12px;color:#777}
-nav{display:flex;gap:8px;flex-wrap:wrap}button,a.btn{border:0;border-radius:9px;padding:10px 14px;background:var(--pink);color:#fff;font-weight:600;text-decoration:none;cursor:pointer}
+.header-right{display:flex;align-items:center;gap:12px}nav{display:flex;gap:8px;flex-wrap:wrap}
+.profile-display{width:48px;height:48px;border-radius:50%;border:3px solid var(--gold);padding:2px;object-fit:cover;background:#f6e8ed;display:none}
+button,a.btn{border:0;border-radius:9px;padding:10px 14px;background:var(--pink);color:#fff;font-weight:600;text-decoration:none;cursor:pointer}
 button.dark{background:var(--dark)}button.light{background:#f2e6eb;color:#63354a}button:disabled{opacity:.5}
-.hero{background:linear-gradient(120deg,#f6dce5,#fff5ed);padding:42px 16px;text-align:center}
-.hero h1{font-family:Georgia,serif;font-size:clamp(30px,6vw,48px);margin:0 0 8px;color:#713d54}.hero p{margin:0;color:#6f5d63}
+.hero{position:relative;max-width:1100px;margin:22px auto 0;padding:0 16px}
+.slider{height:360px;position:relative;overflow:hidden;border-radius:18px;background:linear-gradient(120deg,#f6dce5,#fff5ed);display:flex;align-items:center;justify-content:center}
+.slide{position:absolute;inset:0;display:none}.slide.active{display:block}.slide img{width:100%;height:100%;object-fit:cover;display:block}
+.slide-placeholder{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;background:linear-gradient(120deg,#f6dce5,#fff5ed)}
+.slide-placeholder h1{font-family:Georgia,serif;font-size:clamp(30px,6vw,48px);margin:0 0 8px;color:#713d54}.slide-placeholder p{margin:0;color:#6f5d63}
+.slider-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:2;border-radius:50%;width:42px;height:42px;padding:0;background:#292329b8;color:white;font-size:25px;line-height:1}
+.slider-arrow.prev{left:14px}.slider-arrow.next{right:14px}
+.slider-dots{position:absolute;bottom:14px;left:0;right:0;display:flex;justify-content:center;gap:7px;z-index:2}
+.slider-dots button{width:9px;height:9px;padding:0;border-radius:50%;background:#ffffffa8;border:1px solid #76515f}.slider-dots button.active{background:var(--pink)}
 main{max-width:1100px;margin:24px auto;padding:0 16px}.section-title{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 input,textarea,select{width:100%;padding:12px;border:1px solid #dfcbd3;border-radius:9px;font:inherit;background:#fff;margin:5px 0 12px}
 .search{max-width:340px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:16px}
@@ -23,17 +32,27 @@ input,textarea,select{width:100%;padding:12px;border:1px solid #dfcbd3;border-ra
 .panel{background:#fff;border:1px solid #eedde4;border-radius:14px;padding:18px;margin:22px 0}.hidden{display:none!important}
 .cartline{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #f0e8eb}.cartline img{width:52px;height:52px;object-fit:cover;border-radius:8px}.grow{flex:1;min-width:0}.qty{display:flex;align-items:center;gap:7px}.qty button{padding:5px 10px}
 .formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px}.empty{text-align:center;padding:24px;color:#927e87}
-footer{text-align:center;padding:28px 16px;color:#887982;font-size:13px}
-hr{border:0;border-top:1px solid #eee}
-@media(max-width:520px){.top{align-items:flex-start;flex-direction:column}.photo{height:205px}.hero{padding:32px 14px}}
+.admin-subpanel{border:1px solid #f0e1e7;border-radius:12px;padding:15px;margin:16px 0;background:#fffafb}
+.preview-img{max-width:100%;max-height:150px;object-fit:contain;border-radius:10px;margin:8px 0}
+footer{text-align:center;padding:28px 16px;color:#887982;font-size:13px}hr{border:0;border-top:1px solid #eee}
+@media(max-width:520px){.top{align-items:flex-start;flex-direction:column}.header-right{width:100%;justify-content:space-between}.profile-display{width:44px;height:44px}.photo{height:205px}.slider{height:220px}.hero{padding:0 12px;margin-top:14px}.slider-arrow{width:35px;height:35px}}
 </style>
 </head>
 <body>
 <header><div class="top">
  <div><div class="brand">TOP'S HOUSE</div><div class="tag">Ladies Fashion · Online Store</div></div>
- <nav><a class="btn" href="#products">শপিং করুন</a><a class="btn" href="#cart">কার্ট (<span id="cartCount">0</span>)</a><a class="btn" href="#admin">অ্যাডমিন</a></nav>
+ <div class="header-right"><nav><a class="btn" href="#products">শপিং করুন</a><a class="btn" href="#cart">কার্ট (<span id="cartCount">0</span>)</a><a class="btn" href="#admin">অ্যাডমিন</a></nav><img id="profileDisplay" class="profile-display" alt="Profile Picture"></div>
 </div></header>
-<section class="hero"><h1>Welcome to TOP'S HOUSE</h1><p>আপনার পছন্দের পোশাক, এখন অনলাইনেই</p></section>
+
+<section class="hero" aria-label="Homepage banner slider">
+ <div class="slider" id="bannerSlider">
+  <div class="slide active"><div class="slide-placeholder"><h1>Welcome to TOP'S HOUSE</h1><p>আপনার পছন্দের পোশাক, এখন অনলাইনেই</p></div></div>
+  <button class="slider-arrow prev" type="button" onclick="changeSlide(-1)" aria-label="Previous banner">‹</button>
+  <button class="slider-arrow next" type="button" onclick="changeSlide(1)" aria-label="Next banner">›</button>
+  <div class="slider-dots" id="sliderDots"></div>
+ </div>
+</section>
+
 <main>
 <section id="products">
  <div class="section-title"><h2>আমাদের কালেকশন</h2><input class="search" id="search" placeholder="পণ্য খুঁজুন..." oninput="renderProducts()"></div>
@@ -61,23 +80,51 @@ hr{border:0;border-top:1px solid #eee}
   <button type="submit">লগইন</button> <span id="loginError" class="hint"></span>
  </form></div>
  <div id="adminTools" class="hidden">
-  <div class="section-title"><h3>প্রোডাক্ট ম্যানেজমেন্ট</h3><button class="dark" onclick="adminLogout()">লগআউট</button></div>
-  <form id="productForm" onsubmit="saveProduct(event)">
-   <input type="hidden" id="editId">
-   <div class="formgrid">
-    <label>পণ্যের নাম<input id="pname" required></label>
-    <label>দাম (৳)<input id="pprice" type="number" min="0" required></label>
-    <label>আগের দাম (৳)<input id="pcompare" type="number" min="0"></label>
-    <label>স্টক<input id="pstock" type="number" min="0" required></label>
-   </div>
-   <label>বিবরণ<textarea id="pdesc" rows="2"></textarea></label>
-   <label>পণ্যের ছবি<input id="pimage" type="file" accept="image/*"></label>
-   <label>অথবা ছবির URL<input id="pimageurl" type="url" placeholder="https://..."></label>
-   <button id="saveBtn" type="submit">প্রোডাক্ট যোগ করুন</button>
-   <button type="button" class="light hidden" id="cancelEdit" onclick="resetProductForm()">বাতিল</button>
-   <div id="uploadStatus" class="hint" style="margin-top:8px"></div>
-  </form>
-  <h3>পণ্যের তালিকা</h3><div id="manageList"></div>
+  <div class="section-title"><h3>অ্যাডমিন ম্যানেজমেন্ট</h3><button class="dark" onclick="adminLogout()">লগআউট</button></div>
+  <div id="statusBanner" class="hint" style="margin-top:8px"></div>
+
+  <div class="admin-subpanel" id="bannerManagement">
+   <h3>১. Homepage Banner Management</h3>
+   <p class="hint">একাধিক ব্যানার ছবি যোগ করুন। ছবি আপলোড করলেই হোমপেজের স্লাইডারে দেখাবে।</p>
+   <form id="bannerForm" onsubmit="saveBanner(event)">
+    <input type="hidden" id="bannerEditId">
+    <label>এক বা একাধিক ব্যানার ছবি আপলোড<input id="bannerFile" type="file" accept="image/*" multiple><small class="hint">একসঙ্গে একাধিক ছবি নির্বাচন করতে পারবেন।</small></label>
+    <label>অথবা ছবির URL<input id="bannerUrl" type="url" placeholder="https://..."></label>
+    <div id="bannerPreview"></div>
+    <button type="submit" id="bannerSaveBtn">ব্যানার যোগ করুন</button>
+    <button type="button" class="light hidden" id="bannerCancel" onclick="resetBannerForm()">বাতিল</button>
+   </form>
+   <h4>বর্তমান ব্যানারসমূহ</h4><div id="bannerManageList"></div>
+  </div>
+
+  <div class="admin-subpanel" id="profileManagement">
+   <h3>২. Profile Picture Management</h3>
+   <p class="hint">প্রোফাইল ছবি আপলোড করলে ওয়েবসাইটের উপরের ডানদিকে গোলাকারভাবে দেখা যাবে।</p>
+   <label>প্রোফাইল ছবি আপলোড<input id="profileFile" type="file" accept="image/*" onchange="previewProfile(event)"></label>
+   <label>অথবা ছবির URL<input id="profileUrl" type="url" placeholder="https://..."></label>
+   <div id="profilePreview"></div>
+   <button type="button" id="profileSaveBtn" onclick="saveProfile()">প্রোডাক্ট/প্রোফাইল ছবি Save করুন</button>
+   <button type="button" class="light" onclick="deleteProfile()">প্রোফাইল ছবি Delete করুন</button>
+  </div>
+
+  <div class="admin-subpanel">
+   <h3>৩. প্রোডাক্ট ম্যানেজমেন্ট</h3>
+   <form id="productForm" onsubmit="saveProduct(event)">
+    <input type="hidden" id="editId">
+    <div class="formgrid">
+     <label>পণ্যের নাম<input id="pname" required></label>
+     <label>দাম (৳)<input id="pprice" type="number" min="0" required></label>
+     <label>আগের দাম (৳)<input id="pcompare" type="number" min="0"></label>
+     <label>স্টক<input id="pstock" type="number" min="0" required></label>
+    </div>
+    <label>বিবরণ<textarea id="pdesc" rows="2"></textarea></label>
+    <label>পণ্যের ছবি<input id="pimage" type="file" accept="image/*"></label>
+    <label>অথবা ছবির URL<input id="pimageurl" type="url" placeholder="https://..."></label>
+    <button id="saveBtn" type="submit">প্রোডাক্ট যোগ করুন</button>
+    <button type="button" class="light hidden" id="cancelEdit" onclick="resetProductForm()">বাতিল</button>
+   </form>
+   <h4>পণ্যের তালিকা</h4><div id="manageList"></div>
+  </div>
  </div>
 </section>
 </main>
@@ -103,53 +150,58 @@ const CLOUDINARY_UPLOAD_PRESET = "tops_house_preset";
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 const productsCol = collection(db, "products");
+const bannersCol = collection(db, "banners");
+const storeMetaDoc = doc(db, "storeMeta", "profile");
 
 const WHATSAPP_NUMBER='8801779874482';
 const KEY='tops_house_store_products_v1';
 const ADMIN_USERNAME='shopnamst123';
 const ADMIN_PASSWORD='Arc@#226924';
 const ADMIN_SESSION_KEY='tops_house_admin_logged_in';
+const BANNER_KEY='tops_house_home_banners_v1';
+const PROFILE_KEY='tops_house_profile_picture_v1';
 
 const defaultProducts=[
  {id:1,name:'নতুন কালেকশন',price:500,compare:600,stock:12,desc:'আপনার পছন্দের সুন্দর পোশাক।',image:'',whatsappImage:'',sold:0}
 ];
 
 let products=JSON.parse(localStorage.getItem(KEY)||'null')||[...defaultProducts];
-let cart={};
-let cloudReady=false;
+let banners=JSON.parse(localStorage.getItem(BANNER_KEY)||'[]');
+let profilePicture=localStorage.getItem(PROFILE_KEY)||'';
+let activeSlide=0,slideTimer=null,cart={};
+let productsCloudReady=false;
 
-function saveLocal(){localStorage.setItem(KEY,JSON.stringify(products))}
+function setStatus(msg){
+  const el=document.getElementById('statusBanner');
+  if(el)el.textContent=msg||'';
+}
+
+function saveLocalProducts(){
+  try{localStorage.setItem(KEY,JSON.stringify(products))}catch(e){}
+}
+function saveLocalBanners(){
+  try{localStorage.setItem(BANNER_KEY,JSON.stringify(banners))}catch(e){}
+}
+function saveLocalProfile(){
+  try{
+    if(profilePicture)localStorage.setItem(PROFILE_KEY,profilePicture);
+    else localStorage.removeItem(PROFILE_KEY);
+  }catch(e){}
+}
+
 function money(n){return '৳'+Number(n||0).toLocaleString('bn-BD')}
 function discount(p){return p.compare>p.price&&p.compare>0?Math.round((p.compare-p.price)/p.compare*100):0}
 function scrollToId(id){document.getElementById(id).scrollIntoView({behavior:'smooth'})}
 function isAdminLoggedIn(){return sessionStorage.getItem(ADMIN_SESSION_KEY)==='yes'}
-function updateAdminView(){const loggedIn=isAdminLoggedIn();document.getElementById('adminLogin').classList.toggle('hidden',loggedIn);document.getElementById('adminTools').classList.toggle('hidden',!loggedIn);if(loggedIn)renderManage()}
+function updateAdminView(){const loggedIn=isAdminLoggedIn();document.getElementById('adminLogin').classList.toggle('hidden',loggedIn);document.getElementById('adminTools').classList.toggle('hidden',!loggedIn);if(loggedIn){renderManage();renderBannerManage();showProfilePreview()}}
 function adminLogin(e){e.preventDefault();const u=document.getElementById('adminUsername').value.trim(),p=document.getElementById('adminPassword').value;if(u===ADMIN_USERNAME&&p===ADMIN_PASSWORD){sessionStorage.setItem(ADMIN_SESSION_KEY,'yes');document.getElementById('loginError').textContent='';document.getElementById('adminUsername').value='';document.getElementById('adminPassword').value='';updateAdminView()}else document.getElementById('loginError').textContent='ইউজারনেম অথবা পাসওয়ার্ড সঠিক নয়।'}
-function adminLogout(){sessionStorage.removeItem(ADMIN_SESSION_KEY);resetProductForm();updateAdminView()}
+function adminLogout(){sessionStorage.removeItem(ADMIN_SESSION_KEY);resetProductForm();resetBannerForm();updateAdminView()}
 function requireAdmin(){if(isAdminLoggedIn())return true;alert('প্রোডাক্ট ম্যানেজ করতে আগে অ্যাডমিন লগইন করুন।');updateAdminView();return false}
 function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 
-async function syncProductToCloud(p){
-  saveLocal();
-  try{
-    await setDoc(doc(db,"products",String(p.id)),p);
-  }catch(err){
-    console.error("Firestore save error:",err);
-  }
-}
-
-async function deleteProductFromCloud(id){
-  saveLocal();
-  try{
-    await deleteDoc(doc(db,"products",String(id)));
-  }catch(err){
-    console.error("Firestore delete error:",err);
-  }
-}
-
 async function uploadToCloudinary(file){
-  const statusEl=document.getElementById('uploadStatus');
-  if(statusEl)statusEl.textContent='ছবি Cloudinary-তে আপলোড হচ্ছে...';
+  if(!file.type.startsWith('image/'))throw new Error('শুধু ছবির ফাইল নির্বাচন করুন।');
+  setStatus('ছবি Cloudinary-তে আপলোড হচ্ছে...');
   const fd=new FormData();
   fd.append('file',file);
   fd.append('upload_preset',CLOUDINARY_UPLOAD_PRESET);
@@ -161,8 +213,171 @@ async function uploadToCloudinary(file){
   if(!res.ok||!data.secure_url){
     throw new Error(data.error?.message||'Cloudinary আপলোড ব্যর্থ হয়েছে');
   }
-  if(statusEl)statusEl.textContent='ছবি সফলভাবে আপলোড হয়েছে।';
+  setStatus('ছবি সফলভাবে আপলোড হয়েছে।');
   return data.secure_url;
+}
+
+async function syncProductToCloud(p){
+  saveLocalProducts();
+  try{await setDoc(doc(db,"products",String(p.id)),p)}catch(e){console.error(e)}
+}
+
+async function deleteProductFromCloud(id){
+  saveLocalProducts();
+  try{await deleteDoc(doc(db,"products",String(id)))}catch(e){console.error(e)}
+}
+
+async function syncBannerToCloud(b){
+  saveLocalBanners();
+  try{await setDoc(doc(db,"banners",String(b.id)),b)}catch(e){console.error(e)}
+}
+
+async function deleteBannerFromCloud(id){
+  saveLocalBanners();
+  try{await deleteDoc(doc(db,"banners",String(id)))}catch(e){console.error(e)}
+}
+
+async function syncProfileToCloud(url){
+  saveLocalProfile();
+  try{await setDoc(storeMetaDoc,{image:url||''})}catch(e){console.error(e)}
+}
+
+function renderBannerSlider(){
+ const slider=document.getElementById('bannerSlider');
+ const slides=banners.length?banners.map((b,i)=>`<div class="slide ${i===activeSlide?'active':''}"><img src="${esc(b.image)}" alt="TOP'S HOUSE banner ${i+1}"></div>`).join(''):`<div class="slide active"><div class="slide-placeholder"><h1>Welcome to TOP'S HOUSE</h1><p>আপনার পছন্দের পোশাক, এখন অনলাইনেই</p></div></div>`;
+ slider.querySelectorAll('.slide').forEach(el=>el.remove());
+ slider.insertAdjacentHTML('afterbegin',slides);
+ const dots=document.getElementById('sliderDots');
+ dots.innerHTML=banners.length>1?banners.map((b,i)=>`<button type="button" class="${i===activeSlide?'active':''}" onclick="goToSlide(${i})" aria-label="Go to banner ${i+1}"></button>`).join(''):'';
+ slider.querySelectorAll('.slider-arrow').forEach(el=>el.style.display='block');
+}
+function changeSlide(direction){if(!banners.length)return;activeSlide=(activeSlide+direction+banners.length)%banners.length;renderBannerSlider()}
+function goToSlide(index){activeSlide=index;renderBannerSlider();startSlider()}
+function startSlider(){clearInterval(slideTimer);if(banners.length>1)slideTimer=setInterval(()=>changeSlide(1),4500)}
+function afterBannerChange(){if(activeSlide>=banners.length)activeSlide=0;renderBannerSlider();startSlider();renderBannerManage()}
+
+async function saveBanner(e){
+  if(!requireAdmin())return;
+  e.preventDefault();
+  const btn=document.getElementById('bannerSaveBtn');
+  const id=document.getElementById('bannerEditId').value;
+  const files=Array.from(document.getElementById('bannerFile').files||[]);
+  const url=document.getElementById('bannerUrl').value.trim();
+  const old=banners.find(x=>x.id==id);
+  btn.disabled=true;
+  try{
+    if(id){
+      let image=url||(old?old.image:'');
+      if(files.length)image=await uploadToCloudinary(files[0]);
+      if(!image){alert('একটি ছবি আপলোড করুন অথবা ছবির URL দিন।');return}
+      const updated={id:Number(id),image};
+      banners=banners.map(b=>b.id==id?updated:b);
+      await syncBannerToCloud(updated);
+    }else if(files.length){
+      for(const file of files){
+        const uploadedUrl=await uploadToCloudinary(file);
+        const newBanner={id:Date.now()+Math.floor(Math.random()*10000),image:uploadedUrl};
+        banners.push(newBanner);
+        await syncBannerToCloud(newBanner);
+      }
+    }else if(url){
+      const newBanner={id:Date.now(),image:url};
+      banners.push(newBanner);
+      await syncBannerToCloud(newBanner);
+    }else{
+      alert('এক বা একাধিক ছবি নির্বাচন করুন অথবা ছবির URL দিন।');
+      return;
+    }
+    afterBannerChange();
+    resetBannerForm();
+  }catch(err){
+    alert('ব্যানার সংরক্ষণ করা যায়নি: '+err.message);
+  }finally{
+    btn.disabled=false;
+  }
+}
+
+function editBanner(id){
+  if(!requireAdmin())return;
+  const b=banners.find(x=>x.id===id);
+  if(!b)return;
+  document.getElementById('bannerEditId').value=b.id;
+  document.getElementById('bannerUrl').value=b.image||'';
+  document.getElementById('bannerPreview').innerHTML=`<img class="preview-img" src="${esc(b.image)}" alt="Banner preview">`;
+  document.getElementById('bannerSaveBtn').textContent='ব্যানার পরিবর্তন Save করুন';
+  document.getElementById('bannerCancel').classList.remove('hidden');
+}
+
+async function deleteBanner(id){
+  if(!requireAdmin()||!confirm('এই ব্যানারটি মুছে ফেলবেন?'))return;
+  banners=banners.filter(b=>b.id!==id);
+  await deleteBannerFromCloud(id);
+  afterBannerChange();
+}
+
+function resetBannerForm(){
+  document.getElementById('bannerForm').reset();
+  document.getElementById('bannerEditId').value='';
+  document.getElementById('bannerPreview').innerHTML='';
+  document.getElementById('bannerSaveBtn').textContent='ব্যানার যোগ করুন';
+  document.getElementById('bannerCancel').classList.add('hidden');
+}
+
+function renderBannerManage(){
+  if(!isAdminLoggedIn())return;
+  document.getElementById('bannerManageList').innerHTML=banners.length?banners.map((b,i)=>`<div class="cartline"><img src="${esc(b.image)}" alt="Banner ${i+1}"><div class="grow"><b>ব্যানার ${i+1}</b></div><button class="light" onclick="editBanner(${b.id})">Edit</button><button class="light" onclick="deleteBanner(${b.id})">Delete</button></div>`).join(''):'<div class="empty">এখনো কোনো ব্যানার যোগ করা হয়নি।</div>';
+}
+
+function renderProfile(){
+  const img=document.getElementById('profileDisplay');
+  if(profilePicture){img.src=profilePicture;img.style.display='block'}
+  else{img.removeAttribute('src');img.style.display='none'}
+}
+
+function previewProfile(e){
+  const file=e.target.files[0];
+  if(!file)return;
+  const tempUrl=URL.createObjectURL(file);
+  document.getElementById('profilePreview').innerHTML=`<img class="preview-img" src="${tempUrl}" alt="Profile preview">`;
+}
+
+function showProfilePreview(){
+  document.getElementById('profilePreview').innerHTML=profilePicture?`<img class="preview-img" src="${esc(profilePicture)}" alt="Current profile">`:'<p class="hint">এখনো কোনো প্রোফাইল ছবি সেট করা হয়নি।</p>';
+  document.getElementById('profileUrl').value=profilePicture||'';
+}
+
+async function saveProfile(){
+  if(!requireAdmin())return;
+  const btn=document.getElementById('profileSaveBtn');
+  const file=document.getElementById('profileFile').files[0];
+  const url=document.getElementById('profileUrl').value.trim();
+  btn.disabled=true;
+  try{
+    let chosen=url;
+    if(file)chosen=await uploadToCloudinary(file);
+    if(!chosen){alert('একটি ছবি আপলোড করুন অথবা ছবির URL দিন।');return}
+    profilePicture=chosen;
+    await syncProfileToCloud(chosen);
+    renderProfile();
+    showProfilePreview();
+    document.getElementById('profileFile').value='';
+    alert('প্রোফাইল ছবি আপডেট হয়েছে।');
+  }catch(err){
+    alert('প্রোফাইল ছবি সংরক্ষণ করা যায়নি: '+err.message);
+  }finally{
+    btn.disabled=false;
+  }
+}
+
+async function deleteProfile(){
+  if(!requireAdmin())return;
+  profilePicture='';
+  await syncProfileToCloud('');
+  renderProfile();
+  document.getElementById('profileFile').value='';
+  document.getElementById('profileUrl').value='';
+  showProfilePreview();
+  alert('প্রোফাইল ছবি মুছে ফেলা হয়েছে।');
 }
 
 function renderProducts(){
@@ -185,22 +400,8 @@ function renderCart(){
   document.getElementById('cartTotal').textContent='মোট: '+money(total);
 }
 
-function addCart(id){
-  const p=products.find(x=>x.id===id);
-  if(!p||p.stock<=0)return;
-  if((cart[id]||0)>=p.stock){alert('স্টকের বেশি যোগ করা যাবে না।');return}
-  cart[id]=(cart[id]||0)+1;
-  renderCart();
-}
-
-function changeQty(id,d){
-  const p=products.find(x=>x.id===id);
-  if(!p)return;
-  cart[id]=(cart[id]||0)+d;
-  if(cart[id]<=0)delete cart[id];
-  else if(cart[id]>p.stock){cart[id]=p.stock;alert('স্টকের বেশি যোগ করা যাবে না।')}
-  renderCart();
-}
+function addCart(id){const p=products.find(x=>x.id===id);if(!p||p.stock<=0)return;if((cart[id]||0)>=p.stock){alert('স্টকের বেশি যোগ করা যাবে না।');return}cart[id]=(cart[id]||0)+1;renderCart()}
+function changeQty(id,d){const p=products.find(x=>x.id===id);if(!p)return;cart[id]=(cart[id]||0)+d;if(cart[id]<=0)delete cart[id];else if(cart[id]>p.stock){cart[id]=p.stock;alert('স্টকের বেশি যোগ করা যাবে না।')}renderCart()}
 
 async function submitOrder(e){
   e.preventDefault();
@@ -238,21 +439,16 @@ async function saveProduct(e){
   if(!requireAdmin())return;
   e.preventDefault();
   const saveBtn=document.getElementById('saveBtn');
-  const statusEl=document.getElementById('uploadStatus');
   const id=document.getElementById('editId').value;
   const file=document.getElementById('pimage').files[0];
-  const urlInput=document.getElementById('pimageurl').value.trim();
+  const url=document.getElementById('pimageurl').value.trim();
   const old=products.find(p=>p.id==id);
-
   saveBtn.disabled=true;
   try{
     let uploadedUrl='';
-    if(file){
-      uploadedUrl=await uploadToCloudinary(file);
-    }
-    const finalImage=uploadedUrl||urlInput||(old?old.image:'');
-    const finalWhatsappImage=uploadedUrl||urlInput||(old?old.whatsappImage:'')||(old&&/^https?:\/\//i.test(old.image)?old.image:'');
-
+    if(file)uploadedUrl=await uploadToCloudinary(file);
+    const finalImage=uploadedUrl||url||(old?old.image:'');
+    const finalWhatsappImage=uploadedUrl||url||(old?old.whatsappImage:'')||(old&&/^https?:\/\//i.test(old.image)?old.image:'');
     const p={
       id:id?Number(id):Date.now(),
       name:document.getElementById('pname').value.trim(),
@@ -264,17 +460,13 @@ async function saveProduct(e){
       whatsappImage:finalWhatsappImage,
       sold:old?old.sold:0
     };
-
     if(id)products=products.map(x=>x.id==id?p:x);
     else products.unshift(p);
-
     await syncProductToCloud(p);
     resetProductForm();
-    if(statusEl)statusEl.textContent='প্রোডাক্ট সংরক্ষিত হয়েছে।';
     renderAll();
   }catch(err){
-    if(statusEl)statusEl.textContent='সমস্যা হয়েছে: '+err.message;
-    alert('ছবি বা প্রোডাক্ট সেভ করতে সমস্যা হয়েছে: '+err.message);
+    alert('ছবি বা প্রোডাক্ট সংরক্ষণ করা যায়নি: '+err.message);
   }finally{
     saveBtn.disabled=false;
   }
@@ -310,8 +502,6 @@ function resetProductForm(){
   document.getElementById('editId').value='';
   document.getElementById('saveBtn').textContent='প্রোডাক্ট যোগ করুন';
   document.getElementById('cancelEdit').classList.add('hidden');
-  const statusEl=document.getElementById('uploadStatus');
-  if(statusEl)statusEl.textContent='';
 }
 
 function renderManage(){
@@ -324,6 +514,15 @@ function renderAll(){renderProducts();renderCart();renderManage()}
 window.renderProducts=renderProducts;
 window.adminLogin=adminLogin;
 window.adminLogout=adminLogout;
+window.changeSlide=changeSlide;
+window.goToSlide=goToSlide;
+window.saveBanner=saveBanner;
+window.editBanner=editBanner;
+window.deleteBanner=deleteBanner;
+window.resetBannerForm=resetBannerForm;
+window.previewProfile=previewProfile;
+window.saveProfile=saveProfile;
+window.deleteProfile=deleteProfile;
 window.saveProduct=saveProduct;
 window.editProduct=editProduct;
 window.deleteProduct=deleteProduct;
@@ -333,27 +532,46 @@ window.changeQty=changeQty;
 window.submitOrder=submitOrder;
 
 document.getElementById('year').textContent=new Date().getFullYear();
+renderProfile();
+renderBannerSlider();
+startSlider();
 updateAdminView();
 renderAll();
 
 onSnapshot(productsCol,snap=>{
   if(snap.empty){
-    if(!cloudReady){
-      cloudReady=true;
+    if(!productsCloudReady){
+      productsCloudReady=true;
       products.forEach(p=>syncProductToCloud(p));
     }
     return;
   }
-  cloudReady=true;
+  productsCloudReady=true;
   const loaded=[];
   snap.forEach(d=>loaded.push(d.data()));
   loaded.sort((a,b)=>Number(b.id||0)-Number(a.id||0));
   products=loaded;
-  saveLocal();
+  saveLocalProducts();
   renderAll();
-},err=>{
-  console.error("Firestore listener error:",err);
-});
+},err=>console.error(err));
+
+onSnapshot(bannersCol,snap=>{
+  const loaded=[];
+  snap.forEach(d=>loaded.push(d.data()));
+  loaded.sort((a,b)=>Number(a.id||0)-Number(b.id||0));
+  banners=loaded;
+  afterBannerChange();
+},err=>console.error(err));
+
+onSnapshot(storeMetaDoc,snap=>{
+  if(snap.exists()){
+    const data=snap.data()||{};
+    profilePicture=data.image||'';
+    saveLocalProfile();
+    renderProfile();
+    if(isAdminLoggedIn())showProfilePreview();
+  }
+},err=>console.error(err));
 </script>
 </body>
 </html>
