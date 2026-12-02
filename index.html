@@ -130,7 +130,7 @@ let cart=[];
 window.__cloudSyncProduct=null;
 window.__cloudDeleteProduct=null;
 
-function saveLocal(){localStorage.setItem(KEY,JSON.stringify(products))}
+function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(products))}catch(e){}}
 function money(n){return '৳'+Number(n||0).toLocaleString('bn-BD')}
 function discount(p){return p.compare>p.price&&p.compare>0?Math.round((p.compare-p.price)/p.compare*100):0}
 function scrollToId(id){const el=document.getElementById(id);if(el)el.scrollIntoView({behavior:'smooth'})}
@@ -210,18 +210,35 @@ async function uploadToCloudinary(file){
   return data.secure_url;
 }
 
-async function persistProduct(p){
+async function persistProduct(p,strictCloud=false){
   const clean=normalizeProduct(p);
   saveLocal();
   if(typeof window.__cloudSyncProduct==='function'){
-    try{await window.__cloudSyncProduct(clean)}catch(err){console.error('Firestore sync error:',err)}
+    try{
+      await window.__cloudSyncProduct(clean);
+      return true;
+    }catch(err){
+      console.error('Firestore sync error:',err);
+      if(strictCloud){
+        throw new Error('Firestore ডাটাবেসে সেভ হয়নি: '+(err&&err.message?err.message:'কানেকশন সমস্যা'));
+      }
+      return false;
+    }
+  }else if(strictCloud){
+    throw new Error('Firebase Firestore এখনো সংযুক্ত হয়নি। পেজ রিফ্রেশ করে আবার চেষ্টা করুন।');
   }
+  return false;
 }
 
 async function removeProductCloud(id){
   saveLocal();
   if(typeof window.__cloudDeleteProduct==='function'){
-    try{await window.__cloudDeleteProduct(id)}catch(err){console.error('Firestore delete error:',err)}
+    try{
+      await window.__cloudDeleteProduct(id);
+    }catch(err){
+      console.error('Firestore delete error:',err);
+      alert('ক্লাউড থেকে মুছতে সমস্যা হয়েছে: '+(err&&err.message?err.message:''));
+    }
   }
 }
 
@@ -364,7 +381,7 @@ async function submitOrder(e){
     if(p){
       p.stock-=totalQty;
       p.sold=(p.sold||0)+totalQty;
-      await persistProduct(p);
+      await persistProduct(p,false);
     }
   }
 
@@ -406,12 +423,14 @@ async function handleSaveProduct(e){
       sizes:selectedSizes
     });
 
+    await persistProduct(p,true);
+
     if(id)products=products.map(x=>x.id==id?p:x);
     else products.unshift(p);
+    saveLocal();
 
-    await persistProduct(p);
     resetProductForm();
-    setStatus(uploadedUrl?'ছবি Cloudinary-তে আপলোড ও প্রোডাক্ট সংরক্ষিত হয়েছে।':'প্রোডাক্ট ও সাইজ সফলভাবে সংরক্ষিত হয়েছে।');
+    setStatus('প্রোডাক্ট ও সাইজ ক্লাউডে সফলভাবে সংরক্ষিত হয়েছে (সব মোবাইলে দেখা যাবে)।');
     renderAll();
   }catch(err){
     setStatus(err.message||'প্রোডাক্ট সেভ করতে সমস্যা হয়েছে।');
@@ -443,6 +462,7 @@ async function deleteProduct(id){
   if(!confirm('এই প্রোডাক্টটি মুছে ফেলবেন?'))return;
   products=products.filter(p=>p.id!==id);
   cart=cart.filter(item=>item.id!==id);
+  saveLocal();
   await removeProductCloud(id);
   renderAll();
 }
@@ -506,4 +526,22 @@ try{
     await setDoc(doc(db,"products",String(p.id)),p);
   };
   window.__cloudDeleteProduct=async function(id){
-    await
+    await deleteDoc(doc(db,"products",String(id)));
+  };
+
+  onSnapshot(productsCol,snap=>{
+    if(snap.empty)return;
+    const loaded=[];
+    snap.forEach(d=>loaded.push(d.data()));
+    if(typeof window.__applyCloudProducts==='function'){
+      window.__applyCloudProducts(loaded);
+    }
+  },err=>{
+    console.error("Firestore listener error:",err);
+  });
+}catch(err){
+  console.error("Firebase init error:",err);
+}
+</script>
+</body>
+</html>
