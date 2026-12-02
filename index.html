@@ -29,9 +29,11 @@ input,textarea,select{width:100%;padding:12px;border:1px solid #dfcbd3;border-ra
 .card-size{padding:8px 10px;margin:8px 0 10px;font-size:14px}
 .order-size-select{padding:7px 10px;margin:4px 0 0;font-size:13px;max-width:140px}
 .status-msg{font-size:13px;color:#63354a;margin-top:8px}
+.call-fab{position:fixed;right:18px;bottom:18px;z-index:20;width:58px;height:58px;border-radius:50%;background:#1ea653;color:#fff;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 8px 22px rgba(30,166,83,.38);font-size:26px;transition:transform .2s ease,box-shadow .2s ease}
+.call-fab:hover{transform:scale(1.06);box-shadow:0 10px 26px rgba(30,166,83,.48)}
 footer{text-align:center;padding:28px 16px;color:#887982;font-size:13px}
 hr{border:0;border-top:1px solid #eee}
-@media(max-width:520px){.top{align-items:flex-start;flex-direction:column}.photo{height:205px}.hero{padding:32px 14px}}
+@media(max-width:520px){.top{align-items:flex-start;flex-direction:column}.photo{height:205px}.hero{padding:32px 14px}.call-fab{width:54px;height:54px;right:14px;bottom:14px;font-size:24px}}
 </style>
 </head>
 <body>
@@ -101,6 +103,8 @@ hr{border:0;border-top:1px solid #eee}
 </main>
 <footer>© <span id="year"></span> TOP'S HOUSE · ধন্যবাদ আমাদের সঙ্গে থাকার জন্য</footer>
 
+<a class="call-fab" href="tel:01610374931" aria-label="কল করুন 01610374931" title="কল করুন: 01610374931">📞</a>
+
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
 import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
@@ -134,7 +138,7 @@ const defaultProducts=[
 ];
 
 let products=(JSON.parse(localStorage.getItem(KEY)||'null')||defaultProducts).map(normalizeProduct);
-let cart=[]; // { key, id, size, qty }
+let cart=[];
 let cloudReady=false;
 
 function normalizeProduct(p){
@@ -246,235 +250,10 @@ function renderCart(){
       <img src="${esc(p.image||'')}" onerror="this.style.visibility='hidden'">
       <div class="grow">
         <b>${esc(p.name)}</b>
-        <div class="hint">${money(p.price)} × ${item.qty}</div>
+        <div class="hint">${money(p.price)} ×${item.qty}</div>
         <select class="order-size-select" onchange="changeCartSize(${idx},this.value)">${opts}</select>
       </div>
       <div class="qty">
         <button class="light" onclick="changeQty(${idx},-1)">−</button>
         ${item.qty}
-        <button class="light" onclick="changeQty(${idx},1)">+</button>
-      </div>
-      <b>${money(subtotal)}</b>
-    </div>`;
-  }).join(''):'<div class="empty">এখনো কার্টে কোনো পণ্য যোগ করা হয়নি।</div>';
-  document.getElementById('cartTotal').textContent='মোট: '+money(total);
-}
-
-function addCart(id){
-  const p=products.find(x=>x.id===id);
-  if(!p||p.stock<=0)return;
-  if(getProductTotalCartQty(id)>=p.stock){alert('স্টকের বেশি যোগ করা যাবে না।');return}
-  const sel=document.getElementById('size-'+id);
-  const sizes=p.sizes&&p.sizes.length?p.sizes:ALL_SIZES;
-  const chosenSize=(sel&&sel.value)||sizes[0];
-  const existing=cart.find(item=>item.id===id&&item.size===chosenSize);
-  if(existing)existing.qty+=1;
-  else cart.push({id,size:chosenSize,qty:1});
-  renderCart();
-}
-
-function changeCartSize(index,newSize){
-  const item=cart[index];
-  if(!item)return;
-  const duplicate=cart.find((other,i)=>i!==index&&other.id===item.id&&other.size===newSize);
-  if(duplicate){
-    duplicate.qty+=item.qty;
-    cart.splice(index,1);
-  }else{
-    item.size=newSize;
-  }
-  renderCart();
-}
-
-function changeQty(index,d){
-  const item=cart[index];
-  if(!item)return;
-  const p=products.find(x=>x.id===item.id);
-  if(!p)return;
-  const nextQty=item.qty+d;
-  if(nextQty<=0){
-    cart.splice(index,1);
-  }else if(getProductTotalCartQty(item.id)+d>p.stock){
-    alert('স্টকের বেশি যোগ করা যাবে না।');
-    return;
-  }else{
-    item.qty=nextQty;
-  }
-  renderCart();
-}
-
-async function submitOrder(e){
-  e.preventDefault();
-  if(!cart.length){alert('আগে কার্টে পণ্য যোগ করুন।');scrollToId('products');return}
-  const f=new FormData(e.target);
-  let total=0,lines=[];
-
-  // স্টক যাচাই
-  const qtyByProduct={};
-  for(const item of cart){
-    qtyByProduct[item.id]=(qtyByProduct[item.id]||0)+item.qty;
-  }
-  for(const [pid,totalQty] of Object.entries(qtyByProduct)){
-    const p=products.find(x=>x.id==pid);
-    if(!p||totalQty>p.stock){
-      alert('স্টক পর্যাপ্ত নেই: '+(p?p.name:'পণ্য'));
-      return;
-    }
-  }
-
-  for(const item of cart){
-    const p=products.find(x=>x.id===item.id);
-    if(!p)continue;
-    const subtotal=p.price*item.qty;
-    total+=subtotal;
-    const imageLink=p.whatsappImage||(p.image&&/^https?:\/\//i.test(p.image)?p.image:'');
-    lines.push(`পণ্যের নাম: ${p.name}\nসাইজ: ${item.size}\nপরিমাণ: ${item.qty}টি\nএকক দাম: ${money(p.price)}\nমোট দাম: ${money(subtotal)}\n${imageLink?'পণ্যের ছবি: '+imageLink:'পণ্যের ছবি: লিংক দেওয়া নেই'}`);
-  }
-
-  const orderId='TH'+Date.now().toString().slice(-8);
-  const msg=`নতুন অর্ডার — TOP'S HOUSE\nঅর্ডার আইডি: ${orderId}\nকাস্টমারের নাম: ${f.get('name')}\nমোবাইল: ${f.get('phone')}\nজেলা: ${f.get('district')}\nথানা/উপজেলা: ${f.get('upazila')||'উল্লেখ নেই'}\nঠিকানা: ${f.get('address')}\n\nঅর্ডারের বিস্তারিত:\n${lines.join('\n\n')}\n\nসর্বমোট: ${money(total)}\nঅতিরিক্ত নির্দেশনা: ${f.get('note')||'নেই'}`;
-  window.open('https://wa.me/'+WHATSAPP_NUMBER+'?text='+encodeURIComponent(msg),'_blank');
-
-  for(const [pid,totalQty] of Object.entries(qtyByProduct)){
-    const p=products.find(x=>x.id==pid);
-    if(p){
-      p.stock-=totalQty;
-      p.sold=(p.sold||0)+totalQty;
-      await syncProductToCloud(p);
-    }
-  }
-
-  cart=[];
-  e.target.reset();
-  renderAll();
-}
-
-async function saveProduct(e){
-  if(!requireAdmin())return;
-  e.preventDefault();
-  const saveBtn=document.getElementById('saveBtn');
-  const id=document.getElementById('editId').value;
-  const file=document.getElementById('pimage').files[0];
-  const url=document.getElementById('pimageurl').value.trim();
-  const old=products.find(p=>p.id==id);
-  const selectedSizes=getSelectedAdminSizes();
-
-  saveBtn.disabled=true;
-  try{
-    let uploadedUrl='';
-    if(file){
-      uploadedUrl=await uploadToCloudinary(file);
-    }
-    const finalImage=uploadedUrl||url||(old?old.image:'');
-    const finalWhatsappImage=uploadedUrl||url||(old?old.whatsappImage:'')||(old&&/^https?:\/\//i.test(old.image)?old.image:'');
-
-    const p=normalizeProduct({
-      id:id?Number(id):Date.now(),
-      name:document.getElementById('pname').value.trim(),
-      price:Number(document.getElementById('pprice').value),
-      compare:Number(document.getElementById('pcompare').value)||0,
-      stock:Number(document.getElementById('pstock').value),
-      desc:document.getElementById('pdesc').value.trim(),
-      image:finalImage,
-      whatsappImage:finalWhatsappImage,
-      sold:old?old.sold:0,
-      sizes:selectedSizes
-    });
-
-    if(id)products=products.map(x=>x.id==id?p:x);
-    else products.unshift(p);
-
-    await syncProductToCloud(p);
-    resetProductForm();
-    setStatus('প্রোডাক্ট ও সাইজ সফলভাবে সংরক্ষিত হয়েছে।');
-    renderAll();
-  }catch(err){
-    setStatus('সমস্যা হয়েছে: '+err.message);
-    alert('ছবি বা প্রোডাক্ট সেভ করতে সমস্যা হয়েছে: '+err.message);
-  }finally{
-    saveBtn.disabled=false;
-  }
-}
-
-function editProduct(id){
-  if(!requireAdmin())return;
-  const p=products.find(x=>x.id===id);
-  if(!p)return;
-  document.getElementById('editId').value=p.id;
-  document.getElementById('pname').value=p.name;
-  document.getElementById('pprice').value=p.price;
-  document.getElementById('pcompare').value=p.compare||'';
-  document.getElementById('pstock').value=p.stock;
-  document.getElementById('pdesc').value=p.desc;
-  document.getElementById('pimageurl').value=p.whatsappImage||(p.image&&/^https?:\/\//i.test(p.image)?p.image:'');
-  setAdminSizeCheckboxes(p.sizes);
-  document.getElementById('saveBtn').textContent='পরিবর্তন সংরক্ষণ করুন';
-  document.getElementById('cancelEdit').classList.remove('hidden');
-  scrollToId('admin');
-}
-
-async function deleteProduct(id){
-  if(!requireAdmin())return;
-  if(!confirm('এই প্রোডাক্টটি মুছে ফেলবেন?'))return;
-  products=products.filter(p=>p.id!==id);
-  cart=cart.filter(item=>item.id!==id);
-  await deleteProductFromCloud(id);
-  renderAll();
-}
-
-function resetProductForm(){
-  document.getElementById('productForm').reset();
-  document.getElementById('editId').value='';
-  setAdminSizeCheckboxes(ALL_SIZES);
-  document.getElementById('saveBtn').textContent='প্রোডাক্ট যোগ করুন';
-  document.getElementById('cancelEdit').classList.add('hidden');
-}
-
-function renderManage(){
-  if(!isAdminLoggedIn())return;
-  document.getElementById('manageList').innerHTML=products.length?products.map(p=>{
-    const sizesText=(p.sizes&&p.sizes.length?p.sizes:ALL_SIZES).join(', ');
-    return `<div class="cartline"><div class="grow"><b>${esc(p.name)}</b><div class="hint">${money(p.price)} · স্টক ${p.stock} · বিক্রি ${p.sold||0} · সাইজ: ${esc(sizesText)}</div></div><button class="light" onclick="editProduct(${p.id})">এডিট</button><button class="light" onclick="deleteProduct(${p.id})">ডিলিট</button></div>`;
-  }).join(''):'<div class="empty">এখনো কোনো প্রোডাক্ট নেই।</div>';
-}
-
-function renderAll(){renderProducts();renderCart();renderManage()}
-
-window.renderProducts=renderProducts;
-window.adminLogin=adminLogin;
-window.adminLogout=adminLogout;
-window.saveProduct=saveProduct;
-window.editProduct=editProduct;
-window.deleteProduct=deleteProduct;
-window.resetProductForm=resetProductForm;
-window.addCart=addCart;
-window.changeCartSize=changeCartSize;
-window.changeQty=changeQty;
-window.submitOrder=submitOrder;
-
-setAdminSizeCheckboxes(ALL_SIZES);
-document.getElementById('year').textContent=new Date().getFullYear();
-updateAdminView();
-renderAll();
-
-onSnapshot(productsCol,snap=>{
-  if(snap.empty){
-    if(!cloudReady){
-      cloudReady=true;
-      products.forEach(p=>syncProductToCloud(p));
-    }
-    return;
-  }
-  cloudReady=true;
-  const loaded=[];
-  snap.forEach(d=>loaded.push(normalizeProduct(d.data())));
-  loaded.sort((a,b)=>Number(b.id||0)-Number(a.id||0));
-  products=loaded;
-  saveLocal();
-  renderAll();
-},err=>{
-  console.error("Firestore listener error:",err);
-});
-</script>
-</body>
-</html>
+        <button class="light" onclick="changeQty(${idx},1)">
